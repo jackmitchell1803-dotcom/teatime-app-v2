@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Teatime — Never blank at the supermarket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --brand:#D85A30;--brand-dark:#993C1D;--brand-light:#FAECE7;--brand-border:#F5C4B3;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-border:#C0DD97;
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-border:#B5D4F4;
+  --amber:#854F0B;--amber-bg:#FAEEDA;--amber-border:#FAC775;
+  --grey:#444441;--grey-bg:#F1EFE8;--grey-border:#D3D1C7;
+  --red-bg:#FCEBEB;--red-border:#F7C1C1;--red:#791F1F;
+  --text:#1a1917;--text2:#6b6a64;--text3:#9b9a93;
+  --bg:#faf9f6;--card:#ffffff;--border:#e8e5de;--border2:#d4d0c8;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;}
+.phone-wrap{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}.screen.active{display:block;}
+.status-bar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:500;color:var(--text2);}
+.scroll-content{padding:0 0 100px;}
+.display{font-family:'Fraunces',serif;font-weight:600;line-height:1.1;}
+.nav-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(250,249,246,.94);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 12px;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:10px;color:var(--text3);transition:color .15s;}
+.nav-item.active{color:var(--brand);}
+.nav-icon{font-size:20px;}
+.section{padding:0 16px;margin-bottom:20px;}
+.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px;}
+.pill-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px;}
+.pill-scroll::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;padding:8px 14px;border-radius:24px;border:1.5px solid var(--border);background:var(--card);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--text2);transition:all .15s;white-space:nowrap;box-shadow:var(--shadow);}
+.pill.on{background:var(--brand-light);color:var(--brand-dark);border-color:var(--brand);font-weight:500;}
+.mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mood-chip{padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--card);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:left;color:var(--text);box-shadow:var(--shadow);transition:all .15s;}
+.mood-chip.on{border-color:var(--brand);background:var(--brand-light);color:var(--brand-dark);font-weight:500;}
+.ing-box{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px;}
+.ing-box-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.ing-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.ing-icon.have{background:var(--green-bg);}.ing-icon.want{background:var(--blue-bg);}
+.ing-box-title{font-size:15px;font-weight:500;color:var(--text);}
+.ing-box-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.iw{display:flex;gap:8px;margin-bottom:10px;}
+.iw input{flex:1;padding:10px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;}
+.iw input:focus{border-color:var(--brand);}
+.iw input::placeholder{color:var(--text3);}
+.add-btn{padding:10px 16px;border-radius:var(--radius-sm);border:1.5px solid var(--border2);background:var(--card);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text);white-space:nowrap;}
+.add-btn:active{background:var(--grey-bg);}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.tag{display:flex;align-items:center;gap:5px;font-size:12px;padding:5px 11px;border-radius:20px;}
+.tag.tnew{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.tag.tlast{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.tag.tstaple{background:var(--grey-bg);color:var(--grey);border:1px solid var(--grey-border);}
+.tag.twant{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.tag-remove{cursor:pointer;font-size:15px;line-height:1;background:none;border:none;padding:0;color:inherit;margin-left:1px;}
+.box-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.box-action-btn{font-size:12px;color:var(--text2);background:none;border:1px solid var(--border);border-radius:20px;padding:4px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.box-action-btn:active{background:var(--grey-bg);}
+.fridge-now-btn{width:100%;margin-top:12px;padding:11px 14px;background:var(--grey-bg);color:var(--text2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;}
+.fridge-now-btn:active{background:var(--border);}
+.sugg-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.sugg-chip{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--blue-border);background:var(--blue-bg);cursor:pointer;color:var(--blue);font-family:'DM Sans',sans-serif;}
+.sugg-chip:active{background:#d0e8f8;}
+.btn-primary{width:100%;padding:16px;background:var(--brand);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;cursor:pointer;letter-spacing:.01em;transition:background .15s;}
+.btn-primary:active{background:var(--brand-dark);}
+.btn-outline{width:100%;padding:13px;background:transparent;color:var(--brand);border:1.5px solid var(--brand);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;margin-bottom:10px;}
+.btn-outline:active{background:var(--brand-light);}
+.btn-ghost{width:100%;padding:13px;background:transparent;color:var(--text2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;}
+.reset-btn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:20px;padding:6px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.reset-btn:active{background:var(--grey-bg);color:var(--text2);}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:20px;padding:2rem;}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-title{font-family:'Fraunces',serif;font-size:22px;color:var(--text);text-align:center;}
+.loading-sub{font-size:14px;color:var(--text2);text-align:center;line-height:1.5;}
+.loading-dots{display:flex;gap:6px;}
+.loading-dots span{width:7px;height:7px;border-radius:50%;background:var(--brand);opacity:.3;animation:pulse 1.2s ease-in-out infinite;}
+.loading-dots span:nth-child(2){animation-delay:.2s;}
+.loading-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+.results-header{padding:0 16px 16px;display:flex;justify-content:space-between;align-items:center;}
+.results-title{font-family:'Fraunces',serif;font-size:22px;font-weight:500;}
+.back-link{font-size:13px;color:var(--text3);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:'DM Sans',sans-serif;}
+.results-section-head{padding:0 16px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.results-section-head.ready{color:var(--green);}
+.results-section-head.needs{color:var(--blue);}
+.results-section-head::after{content:'';flex:1;height:1px;background:var(--border);}
+.meal-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);margin:0 16px 12px;box-shadow:var(--shadow);overflow:hidden;transition:border-color .2s;cursor:pointer;}
+.meal-card:active{opacity:.92;}
+.meal-card.kept{border-color:var(--brand);border-width:2px;}
+.meal-card-body{padding:14px 16px;}
+.meal-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.meal-name{font-family:'Fraunces',serif;font-size:17px;font-weight:500;color:var(--text);line-height:1.2;}
+.meal-desc{font-size:13px;color:var(--text2);margin-top:5px;line-height:1.5;}
+.meal-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+.mpill{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--grey-bg);color:var(--text2);border:1px solid var(--border);}
+.mpill.full{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.mpill.part{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border);}
+.mpill.rated-hi{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.mpill.rated-mi{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border);}
+.mpill.rated-lo{background:var(--red-bg);color:var(--red);border-color:var(--red-border);}
+.meal-actions{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.star-row{display:flex;gap:2px;align-items:center;}
+.star{font-size:18px;cursor:pointer;color:#ddd;background:none;border:none;padding:0;line-height:1;user-select:none;transition:color .1s;}
+.star.lit{color:#F0A500;}
+.star-lbl{font-size:11px;color:var(--text3);margin-left:3px;}
+.keep-btn{margin-left:auto;font-size:12px;padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--grey-bg);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);display:flex;align-items:center;gap:4px;transition:all .15s;}
+.keep-btn.on{background:var(--brand-light);color:var(--brand-dark);border-color:var(--brand);font-weight:500;}
+.open-detail-hint{font-size:11px;color:var(--text3);margin-top:8px;text-align:center;}
+.bottom-actions{padding:0 16px;}
+.feedback-banner{background:linear-gradient(135deg,#1a1917 0%,#2c2c28 100%);margin:0 0 16px;border-radius:var(--radius);padding:16px;color:#fff;}
+.fb-title{font-family:'Fraunces',serif;font-size:16px;font-weight:500;margin-bottom:4px;}
+.fb-sub{font-size:12px;opacity:.7;margin-bottom:12px;line-height:1.5;}
+.fb-btn{background:#fff;color:#1a1917;border:none;padding:9px 18px;border-radius:20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;}
+.detail-screen{display:none;min-height:100vh;flex-direction:column;}
+.detail-screen.active{display:flex;}
+.detail-hero{background:var(--card);border-bottom:1px solid var(--border);padding:0 0 20px;}
+.detail-top-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;}
+.detail-back{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text2);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;}
+.detail-meal-name{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--text);padding:12px 16px 4px;line-height:1.15;}
+.detail-meal-desc{font-size:14px;color:var(--text2);padding:0 16px 12px;line-height:1.6;}
+.detail-meta-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 8px;}
+.detail-pill{font-size:12px;padding:5px 12px;border-radius:20px;background:var(--grey-bg);color:var(--text2);border:1px solid var(--border);}
+.detail-pill.full{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.detail-pill.part{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border);}
+.detail-rate-row{display:flex;align-items:center;gap:8px;padding:8px 16px 0;}
+.detail-rate-label{font-size:12px;color:var(--text3);}
+.detail-body{flex:1;overflow-y:auto;padding:0 0 20px;}
+.detail-section{padding:20px 16px 0;}
+.detail-section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:12px;}
+.ing-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+.ic{font-size:13px;padding:5px 12px;border-radius:20px;}
+.ic.have{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.ic.need{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.ic-legend{font-size:11px;color:var(--text3);margin-top:4px;}
+.recipe-step{display:flex;gap:12px;margin-bottom:14px;font-size:14px;line-height:1.65;color:var(--text);}
+.step-num{font-size:13px;font-weight:500;color:var(--brand);padding-top:2px;min-width:18px;flex-shrink:0;}
+.chat-section{padding:20px 16px 0;}
+.chat-section-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.chat-ai-badge{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--brand-light);color:var(--brand-dark);border:1px solid var(--brand-border);}
+.chat-messages{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.chat-bubble{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.55;}
+.chat-bubble.ai{background:var(--card);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;}
+.chat-bubble.user{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.chat-bubble.thinking{background:var(--card);border:1px solid var(--border);color:var(--text3);align-self:flex-start;border-bottom-left-radius:4px;font-style:italic;}
+.chat-input-row{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 16px 16px;border-top:1px solid var(--border);margin:0 -16px -20px;}
+.chat-input{flex:1;padding:11px 14px;border-radius:24px;border:1.5px solid var(--border);background:var(--card);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;}
+.chat-input:focus{border-color:var(--brand);}
+.chat-input::placeholder{color:var(--text3);}
+.chat-send{width:42px;height:42px;border-radius:50%;background:var(--brand);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;}
+.chat-send:disabled{background:var(--border);cursor:not-allowed;}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.chat-sugg{font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--brand-border);background:var(--brand-light);color:var(--brand-dark);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.chat-sugg:active{background:var(--brand);color:#fff;}
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:var(--bg);}
+.splash-logo{font-family:'Fraunces',serif;font-size:48px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.splash-logo span{color:var(--brand);}
+.splash-tagline{font-size:16px;color:var(--text2);margin-bottom:48px;line-height:1.5;}
+.splash-features{width:100%;margin-bottom:40px;display:flex;flex-direction:column;gap:12px;}
+.splash-feat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:left;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.splash-feat-icon{font-size:24px;flex-shrink:0;}
+.splash-feat-title{font-size:14px;font-weight:500;color:var(--text);}
+.splash-feat-desc{font-size:12px;color:var(--text3);margin-top:2px;}
+.splash-cta{font-family:'Fraunces',serif;font-size:13px;color:var(--text3);margin-top:16px;font-style:italic;}
+.tab-intro{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:20px;}
+.two-btn-row{display:flex;gap:10px;margin-bottom:16px;}
+.two-btn-row button{flex:1;padding:12px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;color:var(--text);box-shadow:var(--shadow);}
+.two-btn-row button:active{background:var(--grey-bg);}
+.form-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow);display:none;}
+.form-card.open{display:block;}
+.form-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.form-sub{font-size:12px;color:var(--text3);margin-bottom:12px;}
+.past-list-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);}
+.past-list-item:last-child{border-bottom:none;}
+.past-item-name{font-size:14px;font-weight:500;color:var(--text);}
+.past-item-ings{font-size:12px;color:var(--text3);margin-top:2px;}
+.past-remove{background:none;border:none;cursor:pointer;font-size:16px;color:var(--text3);padding:0;flex-shrink:0;margin-left:auto;}
+.score-badge{font-size:12px;font-weight:500;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+.score-row{display:flex;gap:6px;flex-wrap:wrap;}
+.score-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text);transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.score-btn.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+.staple-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.insp-wrap{padding:16px;}
+.insp-subtitle{font-size:14px;color:var(--text2);margin-bottom:20px;line-height:1.5;}
+.insp-pers{background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--green);margin-bottom:16px;line-height:1.5;}
+.insp-progress{display:flex;gap:5px;justify-content:center;margin-bottom:20px;}
+.insp-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:background .3s;}
+.insp-dot.done{background:var(--brand);}
+.insp-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:28px 20px;text-align:center;box-shadow:var(--shadow-lg);margin-bottom:16px;}
+.insp-emoji{font-size:56px;margin-bottom:12px;line-height:1;}
+.insp-meal-name{font-family:'Fraunces',serif;font-size:22px;font-weight:500;color:var(--text);margin-bottom:8px;}
+.insp-meal-desc{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:16px;}
+.insp-vibes{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+.insp-vibe{font-size:12px;padding:4px 12px;border-radius:20px;background:var(--grey-bg);color:var(--text2);border:1px solid var(--border);}
+.match-note{font-size:12px;background:var(--green-bg);color:var(--green);border-radius:20px;padding:4px 12px;display:inline-block;margin-bottom:16px;border:1px solid var(--green-border);}
+.score-question{font-size:13px;color:var(--text2);margin-bottom:10px;}
+.insp-done-wrap{padding:32px 16px 16px;text-align:center;}
+.insp-result-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 28px;}
+.result-chip{font-size:14px;padding:7px 16px;border-radius:24px;background:var(--brand-light);color:var(--brand-dark);border:1.5px solid var(--brand-border);font-weight:500;}
+@media(min-width:430px){.phone-wrap{box-shadow:0 0 0 1px var(--border),0 24px 64px rgba(0,0,0,.1);}}
+</style>
+</head>
+<body>
+<div class="phone-wrap">
+
+<div id="screen-splash" class="screen active">
+  <div class="splash">
+    <div class="splash-logo">tea<span>time</span></div>
+    <div class="splash-tagline">Never stand in the supermarket<br>not knowing what to cook again.</div>
+    <div class="splash-features">
+      <div class="splash-feat"><div class="splash-feat-icon">🏠</div><div><div class="splash-feat-title">Know what you can make tonight</div><div class="splash-feat-desc">Add what's in your fridge and see meals you can cook right now</div></div></div>
+      <div class="splash-feat"><div class="splash-feat-icon">✨</div><div><div class="splash-feat-title">AI generates the ideas</div><div class="splash-feat-desc">Not just official recipes — real combinations from your actual ingredients</div></div></div>
+      <div class="splash-feat"><div class="splash-feat-icon">⭐</div><div><div class="splash-feat-title">Gets smarter over time</div><div class="splash-feat-desc">Rate meals and the app learns what you actually like to eat</div></div></div>
+    </div>
+    <button class="btn-primary" onclick="goTo('screen-home')">Get started →</button>
+    <div class="splash-cta">This is an early prototype — your feedback shapes the app</div>
+  </div>
+</div>
+
+<div id="screen-home" class="screen">
+  <div class="status-bar">
+    <span>9:41</span><span>teatime</span>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+  <div class="scroll-content">
+    <div class="section" style="padding-top:4px;padding-bottom:4px">
+      <div class="display" style="font-size:28px">What's for tea?</div>
+      <div style="font-size:14px;color:var(--text2);margin-top:4px">Let's figure it out</div>
+    </div>
+    <div class="section" style="margin-top:16px">
+      <div class="section-label">Dietary &amp; goals</div>
+      <div class="pill-scroll">
+        <button class="pill" onclick="togglePill(this,'highprotein')">💪 High protein</button>
+        <button class="pill" onclick="togglePill(this,'lowcarb')">🥦 Low carb</button>
+        <button class="pill" onclick="togglePill(this,'meatfree')">🌱 Meat-free</button>
+        <button class="pill" onclick="togglePill(this,'vegan')">🌿 Vegan</button>
+        <button class="pill" onclick="togglePill(this,'halal')">☪ Halal</button>
+        <button class="pill" onclick="togglePill(this,'quick')">⚡ Under 20 min</button>
+        <button class="pill" onclick="togglePill(this,'dairyfree')">🥛 Dairy-free</button>
+      </div>
+    </div>
+    <div class="section" style="margin-top:4px">
+      <div class="section-label">What are you feeling?</div>
+      <div class="mood-grid">
+        <button class="mood-chip" onclick="toggleMood(this,'quick')">Something quick</button>
+        <button class="mood-chip" onclick="toggleMood(this,'comfort')">Comfort food</button>
+        <button class="mood-chip" onclick="toggleMood(this,'light')">Light &amp; fresh</button>
+        <button class="mood-chip" onclick="toggleMood(this,'hearty')">Hearty &amp; filling</button>
+        <button class="mood-chip" onclick="toggleMood(this,'fancy')">Fancy but easy</button>
+        <button class="mood-chip" onclick="toggleMood(this,'spicy')">Something spicy</button>
+      </div>
+    </div>
+    <div class="section" style="margin-top:4px">
+      <div class="ing-box">
+        <div class="ing-box-hdr"><div class="ing-icon have">🏠</div><div><div class="ing-box-title">What's in your fridge</div><div class="ing-box-sub">Green = new · Yellow = last time · Grey = staple</div></div></div>
+        <div class="iw"><input type="text" id="have-input" placeholder="e.g. chicken, peppers, cheese…"/><button class="add-btn" onclick="addIng('have','new')">Add</button></div>
+        <div class="tags" id="have-tags"></div>
+        <div class="box-actions"><button class="box-action-btn" onclick="loadLast()">↩ Load last time</button><button class="box-action-btn" onclick="loadStaples()">+ Add staples</button></div>
+        <button class="fridge-now-btn" onclick="generate(true)"><span>🏠</span><span>Just show me what I can make right now</span></button>
+      </div>
+      <div class="ing-box">
+        <div class="ing-box-hdr"><div class="ing-icon want">🛒</div><div><div class="ing-box-title">What you fancy</div><div class="ing-box-sub">Ingredients you want or happy to buy</div></div></div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:8px" id="sugg-label">Ideas to get you started:</div>
+        <div class="sugg-row" id="sugg-row"></div>
+        <div class="iw" style="margin-top:6px"><input type="text" id="want-input" placeholder="or type your own…"/><button class="add-btn" onclick="addIng('want','want')">Add</button></div>
+        <div class="tags" id="want-tags"></div>
+      </div>
+    </div>
+    <div class="section">
+      <button class="btn-outline" onclick="startInspiration()">✦ Not sure? Get inspired first</button>
+      <button class="btn-primary" onclick="generate(false)">Find my tea →</button>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <button class="nav-item active" onclick="navTo('home',this)"><span class="nav-icon">🍽</span><span>Find meals</span></button>
+    <button class="nav-item" onclick="navTo('history',this)"><span class="nav-icon">⭐</span><span>My history</span></button>
+    <button class="nav-item" onclick="navTo('staples',this)"><span class="nav-icon">🏠</span><span>Staples</span></button>
+  </nav>
+</div>
+
+<div id="screen-history" class="screen">
+  <div class="status-bar"><span>9:41</span><span>teatime</span><span>●●●</span></div>
+  <div class="scroll-content"><div class="section" style="padding-top:4px">
+    <div class="display" style="font-size:26px">My meal history</div>
+    <div class="tab-intro" style="margin-top:8px">Add meals you've had and rate them. The more you add, the better the recommendations get.</div>
+    <div class="two-btn-row"><button onclick="openPastForm('known')">+ Add a meal</button><button onclick="openPastForm('custom')">+ My own recipe</button></div>
+    <div class="form-card" id="past-form"><div id="past-form-inner"></div></div>
+    <div id="past-meals-list"><div style="font-size:13px;color:var(--text3);font-style:italic">No meals added yet. Start by adding a meal you've made recently!</div></div>
+  </div></div>
+  <nav class="nav-bar">
+    <button class="nav-item" onclick="navTo('home',this)"><span class="nav-icon">🍽</span><span>Find meals</span></button>
+    <button class="nav-item active" onclick="navTo('history',this)"><span class="nav-icon">⭐</span><span>My history</span></button>
+    <button class="nav-item" onclick="navTo('staples',this)"><span class="nav-icon">🏠</span><span>Staples</span></button>
+  </nav>
+</div>
+
+<div id="screen-staples" class="screen">
+  <div class="status-bar"><span>9:41</span><span>teatime</span><span>●●●</span></div>
+  <div class="scroll-content"><div class="section" style="padding-top:4px">
+    <div class="display" style="font-size:26px">My staples</div>
+    <div style="font-size:14px;color:var(--text2);margin:8px 0 16px;line-height:1.6">These load when you tap "Add staples". Edit them to match what you always have in.</div>
+    <div class="iw"><input type="text" id="staple-input" placeholder="e.g. cumin, soy sauce…"/><button class="add-btn" onclick="addStaple()">Add</button></div>
+    <div class="staple-grid" id="staple-grid"></div>
+  </div></div>
+  <nav class="nav-bar">
+    <button class="nav-item" onclick="navTo('home',this)"><span class="nav-icon">🍽</span><span>Find meals</span></button>
+    <button class="nav-item" onclick="navTo('history',this)"><span class="nav-icon">⭐</span><span>My history</span></button>
+    <button class="nav-item active" onclick="navTo('staples',this)"><span class="nav-icon">🏠</span><span>Staples</span></button>
+  </nav>
+</div>
+
+<div id="screen-loading" class="screen">
+  <div class="loading-screen">
+    <div class="loading-dots"><span></span><span></span><span></span></div>
+    <div class="loading-title" id="loading-title">Thinking up ideas…</div>
+    <div class="loading-sub" id="loading-sub">The AI is looking at your ingredients</div>
+    <div class="spinner"></div>
+  </div>
+</div>
+
+<div id="screen-results" class="screen">
+  <div class="status-bar"><span>9:41</span><span>teatime</span><span>●●●</span></div>
+  <div class="scroll-content" style="padding-top:8px">
+    <div class="results-header">
+      <div class="results-title" id="results-title">Tonight's picks</div>
+      <button class="back-link" onclick="goTo('screen-home')">← Start over</button>
+    </div>
+    <div id="section-can">
+      <div class="results-section-head ready" id="can-head">Make tonight</div>
+      <div id="can-make-list"></div>
+    </div>
+    <div id="section-need" style="display:none">
+      <div class="results-section-head needs">Grab a few things</div>
+      <div id="need-list"></div>
+    </div>
+    <div class="bottom-actions" id="bottom-actions">
+      <button class="btn-outline" onclick="regenerate()" style="margin-bottom:80px">Show me something else →</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-detail" class="detail-screen">
+  <div class="detail-hero">
+    <div class="detail-top-bar">
+      <button class="detail-back" onclick="goTo('screen-results')">← Back</button>
+      <button class="keep-btn" id="detail-keep-btn" onclick="toggleDetailKeep()">○ Keep this</button>
+    </div>
+    <div class="detail-meal-name" id="detail-name"></div>
+    <div class="detail-meal-desc" id="detail-desc"></div>
+    <div class="detail-meta-row" id="detail-meta"></div>
+    <div class="detail-rate-row">
+      <span class="detail-rate-label">Rate this meal:</span>
+      <div class="star-row" id="detail-stars">
+        <button class="star" onclick="rateDetail(1)">★</button>
+        <button class="star" onclick="rateDetail(2)">★</button>
+        <button class="star" onclick="rateDetail(3)">★</button>
+        <button class="star" onclick="rateDetail(4)">★</button>
+        <button class="star" onclick="rateDetail(5)">★</button>
+        <span class="star-lbl" id="detail-rate-lbl">Rate</span>
+      </div>
+    </div>
+  </div>
+  <div class="detail-body">
+    <div class="detail-section">
+      <div class="detail-section-title">Ingredients</div>
+      <div class="ing-chips" id="detail-ings"></div>
+      <div class="ic-legend" id="detail-ings-legend"></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">How to make it</div>
+      <div id="detail-steps"></div>
+    </div>
+    <div class="chat-section">
+      <div class="chat-section-title">Ask about this meal <span class="chat-ai-badge">AI</span></div>
+      <div class="chat-suggestions" id="chat-suggs">
+        <button class="chat-sugg" onclick="sendSugg(this)">Can I swap any ingredients?</button>
+        <button class="chat-sugg" onclick="sendSugg(this)">How can I make it healthier?</button>
+        <button class="chat-sugg" onclick="sendSugg(this)">What can I serve with this?</button>
+        <button class="chat-sugg" onclick="sendSugg(this)">How do I meal prep this?</button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" placeholder="Ask anything about this meal…" onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="chat-send" id="chat-send-btn" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-insp" class="screen">
+  <div class="status-bar"><span>9:41</span><span>teatime</span><span>●●●</span></div>
+  <div class="scroll-content"><div class="insp-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="display" style="font-size:22px">What's calling to you?</div>
+      <button class="back-link" onclick="goTo('screen-home')">← Back</button>
+    </div>
+    <div class="insp-subtitle" id="insp-sub">Rate each dish 1–10. We'll figure out what you're in the mood for.</div>
+    <div id="insp-pers"></div>
+    <div class="insp-progress" id="insp-progress"></div>
+    <div id="insp-card-wrap"></div>
+    <button class="btn-ghost" onclick="skipInsp()">Skip this one</button>
+  </div></div>
+</div>
+
+<div id="screen-insp-done" class="screen">
+  <div class="status-bar"><span>9:41</span><span>teatime</span><span>●●●</span></div>
+  <div class="insp-done-wrap">
+    <div class="display" style="font-size:28px">You're into…</div>
+    <div style="font-size:14px;color:var(--text2);margin-top:8px">Based on your ratings, here's what to look for tonight</div>
+    <div class="insp-result-chips" id="insp-result-chips"></div>
+    <button class="btn-primary" onclick="applyInspiration()" style="margin-bottom:12px">Find me these meals →</button>
+    <button class="btn-ghost" onclick="goTo('screen-home')">Go back and edit instead</button>
+  </div>
+</div>
+
+</div>
+<script>
+const STAPLES_DEFAULT=["olive oil","garlic","onion","butter","salt","black pepper","eggs","soy sauce","tinned tomatoes","rice","pasta","flour"];
+const SUGG_POOL=["chicken","salmon","beef mince","prawns","mushrooms","sweet potato","peppers","lemon","cream","cheese","bacon","lamb","tofu","courgette","new potatoes","broccoli","spinach","ginger","tuna","halloumi","sour cream","avocado","chorizo","feta","chickpeas"];
+const BOOSTS={chicken:["lemon","garlic","cream","peppers","ginger","sour cream","cheese"],salmon:["lemon","capers","dill","butter","spinach","new potatoes"],mushrooms:["garlic","cream","parmesan","white wine","thyme"],prawns:["garlic","lemon","chilli","pasta","white wine"],"beef mince":["onion","garlic","tomato","pasta","cheese","potato"],peppers:["chicken","cheese","sour cream","rice","onion","chorizo"],cheese:["chicken","peppers","rice","pasta","onion","eggs","bacon"],"sweet potato":["chilli","beans","peppers","onion","cumin","feta"]};
+const INSP_CARDS=[
+  {emoji:"🍝",name:"Pasta dishes",desc:"From a quick lemon cream to a slow bolognese.",tags:["hearty","pasta","comfort"],moods:["comfort","hearty"],wantIngs:["pasta","tomato"],rel:["pasta","penne","spaghetti","tomato","mince","beef","cream","lemon","cheese"]},
+  {emoji:"🍣",name:"Fish & seafood",desc:"Salmon, prawns, tuna — fresh and satisfying.",tags:["light","fresh","fancy"],moods:["light","fancy"],wantIngs:["salmon","lemon"],rel:["salmon","fish","prawn","shrimp","tuna","lemon","dill","capers","seafood"]},
+  {emoji:"🍛",name:"Curry or spiced",desc:"Warming, fragrant — proper flavour.",tags:["comfort","spice"],moods:["comfort","hearty"],wantIngs:["chicken","ginger"],rel:["chicken","cream","ginger","tikka","masala","spice","chilli","cumin","paste","lamb"]},
+  {emoji:"🥗",name:"Light & veggie",desc:"Fresh and zingy — salady or plant-based.",tags:["light","meatfree"],moods:["light","meatfree"],wantIngs:["peppers","spinach"],rel:["spinach","peppers","lemon","courgette","broccoli","tofu","avocado","feta","chickpeas"]},
+  {emoji:"🍜",name:"Stir-fry or noodles",desc:"Quick, saucy, punchy.",tags:["quick","asian"],moods:["quick","light"],wantIngs:["soy sauce","ginger"],rel:["soy","ginger","noodle","sesame","spring onion","chicken","prawn","peppers","rice"]},
+  {emoji:"🍲",name:"Stew, chilli or soup",desc:"A big warming bowl.",tags:["hearty","comfort"],moods:["comfort","hearty"],wantIngs:["beans","sweet potato"],rel:["beans","sweet potato","peppers","chilli","cumin","onion","potato","tomato","stock","chorizo"]},
+  {emoji:"🍋",name:"Quick fridge raid",desc:"Whatever's in there — simple, tasty, 15 min.",tags:["quick","easy"],moods:["quick"],wantIngs:["eggs","cheese"],rel:["eggs","cheese","rice","pasta","sour cream","chicken","peppers","onion","bacon","avocado"]},
+  {emoji:"🥩",name:"Grilled or roasted meat",desc:"Hearty and meaty — steak, chicken, lamb.",tags:["hearty","protein"],moods:["hearty","fancy"],wantIngs:["chicken","lamb"],rel:["beef","steak","lamb","chicken","mince","chorizo","bacon"]},
+];
+
+let haveIngs=[],haveSrc={},wantIngs=[],selMoods=[],selFilters=[];
+let myStaples=[...STAPLES_DEFAULT];
+let lastSearchIngs=[],keptMeals=new Set(),keptMealData=[];
+let pastMeals=[],pendingPast={};
+let inspIdx=0,inspScores={},inspCards=[],inspMoods=[],inspWantIngs=[];
+let currentFridgeOnly=false,currentMeal=null,allMeals={};
+let chatHistory=[],chatLoading=false;
+
+function goTo(id){document.querySelectorAll('.screen,.detail-screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function navTo(name,btn){const map={home:'screen-home',history:'screen-history',staples:'screen-staples'};goTo(map[name]);document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(name==='staples')renderStaples();if(name==='history')renderPastMeals();}
+function resetAll(){haveIngs=[];haveSrc={};wantIngs=[];selMoods=[];selFilters=[];renderTags('have');renderTags('want');document.querySelectorAll('.pill.on,.mood-chip.on').forEach(b=>b.classList.remove('on'));showSugg();}
+function togglePill(btn,f){btn.classList.toggle('on');if(selFilters.includes(f))selFilters=selFilters.filter(x=>x!==f);else selFilters.push(f);}
+function toggleMood(btn,m){btn.classList.toggle('on');if(selMoods.includes(m))selMoods=selMoods.filter(x=>x!==m);else selMoods.push(m);}
+['have-input','want-input','staple-input'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){if(id==='have-input')addIng('have','new');else if(id==='want-input')addIng('want','want');else addStaple();}});});
+function addIng(type,src){const inp=document.getElementById(type+'-input');const v=inp.value.trim().toLowerCase();if(!v)return;if(type==='have'){if(!haveIngs.includes(v)){haveIngs.push(v);haveSrc[v]=src;}renderTags('have');}else{if(!wantIngs.includes(v))wantIngs.push(v);renderTags('want');showSugg();}inp.value='';inp.focus();}
+function removeIng(type,v){if(type==='have'){haveIngs=haveIngs.filter(x=>x!==v);delete haveSrc[v];}else wantIngs=wantIngs.filter(x=>x!==v);renderTags(type);if(type==='want')showSugg();}
+function renderTags(type){if(type==='have'){document.getElementById('have-tags').innerHTML=haveIngs.map(i=>{const s=haveSrc[i]||'new';const c=s==='staple'?'tstaple':s==='last'?'tlast':'tnew';return`<div class="tag ${c}">${i}<button class="tag-remove" onclick="removeIng('have','${i.replace(/'/g,"\\'")}')">×</button></div>`;}).join('');}else{document.getElementById('want-tags').innerHTML=wantIngs.map(i=>`<div class="tag twant">${i}<button class="tag-remove" onclick="removeIng('want','${i.replace(/'/g,"\\'")}')">×</button></div>`).join('');}}
+function loadStaples(){myStaples.forEach(s=>{if(!haveIngs.includes(s)){haveIngs.push(s);haveSrc[s]='staple';}});renderTags('have');}
+function loadLast(){const src=lastSearchIngs.length?lastSearchIngs:["chicken","garlic","onion","olive oil","pasta","tinned tomatoes","eggs","butter","rice","peppers","cheese","sour cream"];src.forEach(s=>{if(!haveIngs.includes(s)){haveIngs.push(s);haveSrc[s]='last';}});renderTags('have');}
+function showSugg(){let pool=[...SUGG_POOL];if(wantIngs.length){let b=[];wantIngs.forEach(w=>{if(BOOSTS[w])b.push(...BOOSTS[w]);});pool=[...new Set([...b,...pool])];}const shown=pool.filter(s=>!wantIngs.includes(s)).slice(0,9);const lbl=document.getElementById('sugg-label');if(lbl)lbl.textContent=wantIngs.length?'Goes well with what you picked:':'Ideas to get you started:';document.getElementById('sugg-row').innerHTML=shown.map(s=>`<button class="sugg-chip" onclick="addSugg('${s}')">${s}</button>`).join('');}
+showSugg();
+function addSugg(v){if(!wantIngs.includes(v)){wantIngs.push(v);renderTags('want');}showSugg();}
+function renderStaples(){document.getElementById('staple-grid').innerHTML=myStaples.map(s=>`<div class="tag tstaple">${s}<button class="tag-remove" onclick="removeStaple('${s.replace(/'/g,"\\'")}')">×</button></div>`).join('');}
+function addStaple(){const inp=document.getElementById('staple-input');const v=inp.value.trim().toLowerCase();if(v&&!myStaples.includes(v)){myStaples.push(v);renderStaples();}inp.value='';inp.focus();}
+function removeStaple(v){myStaples=myStaples.filter(x=>x!==v);renderStaples();}
+
+async function callAI(messages,system){
+  const body={model:'claude-sonnet-4-20250514',max_tokens:1500,messages};
+  if(system)body.system=system;
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok)throw new Error(`API error ${res.status}`);
+  const data=await res.json();
+  return data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+}
+
+function buildMealPrompt(fridgeOnly){
+  const have=haveIngs.length?haveIngs.join(', '):'(none listed)';
+  const want=wantIngs.length?wantIngs.join(', '):'(none listed)';
+  const moods=selMoods.length?selMoods.join(', '):'no preference';
+  const filters=selFilters.length?selFilters.join(', '):'none';
+  const kept=keptMealData.length?`Do NOT repeat: ${keptMealData.map(m=>m.name).join(', ')}.`:'';
+  const liked=pastMeals.filter(m=>m.score>=7).map(m=>m.name).join(', ');
+  const disliked=pastMeals.filter(m=>m.score<=3).map(m=>m.name).join(', ');
+  const history=(liked||disliked)?`User likes: ${liked||'varied'}. Avoid: ${disliked||'nothing'}.`:'';
+  if(fridgeOnly)return`Generate meal ideas using ONLY: ${have}. Dietary: ${filters}. ${history} ${kept} Make 4 genuinely different meals. Casual combos welcome. Respond ONLY with valid JSON array of 4:\n[{"name":"...","desc":"one casual sentence","time":"X min","serves":"2","haveIngs":["..."],"needIngs":[],"steps":["step 1","step 2","step 3"]}]`;
+  return`Generate 6 varied meal suggestions.\nFridge (have): ${have}\nWant/buy: ${want}\nMood: ${moods}\nDietary: ${filters}\n${history}\n${kept}\n3 canMake:true (fridge only), 3 canMake:false (need extras). Casual combos welcome.\nRespond ONLY with valid JSON array of 6:\n[{"name":"...","desc":"one casual sentence","time":"X min","serves":"2","canMake":true,"haveIngs":["..."],"needIngs":["..."],"steps":["step 1","step 2","step 3","step 4"]}]`;
+}
+
+async function generate(fridgeOnly){
+  currentFridgeOnly=fridgeOnly;lastSearchIngs=[...haveIngs];keptMeals=new Set();keptMealData=[];allMeals={};
+  document.getElementById('loading-title').textContent=fridgeOnly?'Raiding your fridge…':'Thinking up ideas…';
+  document.getElementById('loading-sub').textContent=fridgeOnly?'Finding what you can make right now':'The AI is generating meals from your ingredients';
+  document.getElementById('results-title').textContent=fridgeOnly?'What you can make now':"Tonight's picks";
+  goTo('screen-loading');
+  try{
+    const raw=await callAI([{role:'user',content:buildMealPrompt(fridgeOnly)}]);
+    const match=raw.match(/\[[\s\S]*\]/);if(!match)throw new Error('No JSON');
+    const meals=JSON.parse(match[0]);
+    if(fridgeOnly)renderResults(meals,[],true);
+    else renderResults(meals.filter(m=>m.canMake),meals.filter(m=>!m.canMake),false);
+    goTo('screen-results');
+  }catch(e){renderError();goTo('screen-results');}
+}
+async function regenerate(){
+  document.getElementById('loading-title').textContent='Finding something different…';
+  document.getElementById('loading-sub').textContent='Making sure we don\'t repeat what you\'ve seen';
+  goTo('screen-loading');
+  try{
+    const raw=await callAI([{role:'user',content:buildMealPrompt(currentFridgeOnly)}]);
+    const match=raw.match(/\[[\s\S]*\]/);if(!match)throw new Error('No JSON');
+    const meals=JSON.parse(match[0]);
+    const keptCan=keptMealData.filter(m=>m.canMake!==false);
+    const keptNeed=keptMealData.filter(m=>m.canMake===false);
+    if(currentFridgeOnly)renderResults([...keptCan,...meals],[],true);
+    else renderResults([...keptCan,...meals.filter(m=>m.canMake)],[...keptNeed,...meals.filter(m=>!m.canMake)],false);
+    goTo('screen-results');
+  }catch(e){goTo('screen-results');}
+}
+function renderError(){document.getElementById('can-make-list').innerHTML=`<div style="margin:0 16px;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center"><div style="font-size:36px;margin-bottom:12px">⚠️</div><div style="font-family:'Fraunces',serif;font-size:18px;margin-bottom:8px">Something went wrong</div><div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px">The AI couldn't generate meals right now. Please try again.</div><button class="btn-outline" style="width:auto;padding:10px 20px;display:inline-block" onclick="goTo('screen-home')">← Go back</button></div>`;document.getElementById('section-need').style.display='none';}
+function renderResults(can,need,fridgeOnly){
+  allMeals={};
+  can.forEach((m,i)=>{allMeals[i]={...m,canMake:true};});
+  need.forEach((m,i)=>{allMeals[i+10]={...m,canMake:false};});
+  document.getElementById('can-head').textContent=fridgeOnly?'Make right now':'Make tonight';
+  const canList=document.getElementById('can-make-list');
+  const needSection=document.getElementById('section-need');
+  if(!can.length){canList.innerHTML=`<div class="section"><div style="font-size:13px;color:var(--text3);font-style:italic;padding:6px 0 16px">${haveIngs.length?'Couldn\'t find enough combinations — try adding more fridge ingredients.':'Add what\'s in your fridge and press "Just show me what I can make".'}</div></div>`;}
+  else canList.innerHTML=can.map((m,i)=>mealCardHTML({...m,canMake:true},i)).join('');
+  if(fridgeOnly||!need.length){needSection.style.display='none';}
+  else{needSection.style.display='block';document.getElementById('need-list').innerHTML=need.map((m,i)=>mealCardHTML({...m,canMake:false},i+10)).join('');}
+  document.getElementById('bottom-actions').innerHTML=`<div class="feedback-banner"><div class="fb-title">How's teatime working for you?</div><div class="fb-sub">Early prototype — your honest feedback shapes what gets built next.</div><button class="fb-btn" onclick="alert('Thank you! In the real app this opens a quick feedback form.')">Share your thoughts</button></div><button class="btn-outline" onclick="regenerate()" style="margin-bottom:80px">Show me something else →</button>`;
+}
+function mealCardHTML(meal,idx){
+  const past=pastMeals.find(m=>m.name.toLowerCase()===meal.name.toLowerCase());
+  const sc=past?Math.round(past.score/2):0;
+  const hc=(meal.haveIngs||[]).length,nc=(meal.needIngs||[]).length,tot=hc+nc;
+  const isKept=keptMeals.has(meal.name);
+  const pastPill=past?`<span class="mpill rated-${past.score>=7?'hi':past.score>=5?'mi':'lo'}">Rated ${past.score}/10</span>`:'';
+  const needPill=!meal.canMake&&nc>0?`<span class="mpill part">Need: ${(meal.needIngs||[]).slice(0,2).join(', ')}${nc>2?` +${nc-2} more`:''}</span>`:'';
+  return`<div class="meal-card${isKept?' kept':''}" id="mc${idx}" onclick="openMealDetail(${idx})">
+  <div class="meal-card-body">
+    <div class="meal-card-top"><div class="meal-name">${meal.name}</div><span class="mpill ${meal.canMake?'full':'part'}">${hc}/${tot}</span></div>
+    <div class="meal-desc">${meal.desc||''}</div>
+    <div class="meal-pills"><span class="mpill">${meal.time}</span><span class="mpill">Serves ${meal.serves}</span>${pastPill}${needPill}</div>
+    <div class="meal-actions" onclick="event.stopPropagation()">
+      <div class="star-row" id="stars${idx}">${[1,2,3,4,5].map(n=>`<button class="star${sc>=n?' lit':''}" onclick="rateCard(${idx},'${meal.name.replace(/'/g,"\\'")}',${n*2})">★</button>`).join('')}<span class="star-lbl" id="starlbl${idx}">${past?'Rated':'Rate'}</span></div>
+      <button class="keep-btn${isKept?' on':''}" id="kbtn${idx}" onclick="toggleKeep(${idx},'${meal.name.replace(/'/g,"\\'")}',event)">${isKept?'✓ Keeping':'○ Keep'}</button>
+    </div>
+    <div class="open-detail-hint">Tap card to open recipe &amp; ask AI →</div>
+  </div>
+</div>`;
+}
+function openMealDetail(idx){
+  const meal=allMeals[idx];if(!meal)return;
+  currentMeal=meal;chatHistory=[];
+  document.getElementById('detail-name').textContent=meal.name;
+  document.getElementById('detail-desc').textContent=meal.desc||'';
+  const hc=(meal.haveIngs||[]).length,nc=(meal.needIngs||[]).length,tot=hc+nc;
+  document.getElementById('detail-meta').innerHTML=`<span class="detail-pill">${meal.time}</span><span class="detail-pill">Serves ${meal.serves}</span><span class="detail-pill ${meal.canMake?'full':'part'}">${hc}/${tot} ingredients</span>`;
+  document.getElementById('detail-ings').innerHTML=(meal.haveIngs||[]).map(i=>`<span class="ic have">${i}</span>`).join('')+(meal.needIngs||[]).map(i=>`<span class="ic need">${i}</span>`).join('');
+  document.getElementById('detail-ings-legend').textContent=nc?'Green = you have · Blue = to buy':'';
+  document.getElementById('detail-steps').innerHTML=(meal.steps||[]).map((s,i)=>`<div class="recipe-step"><span class="step-num">${i+1}</span><span>${s}</span></div>`).join('');
+  const past=pastMeals.find(m=>m.name.toLowerCase()===meal.name.toLowerCase());
+  const sc=past?Math.round(past.score/2):0;
+  document.querySelectorAll('#detail-stars .star').forEach((s,i)=>s.classList.toggle('lit',i<sc));
+  document.getElementById('detail-rate-lbl').textContent=past?'Rated':'Rate';
+  const dkb=document.getElementById('detail-keep-btn');
+  dkb.className='keep-btn'+(keptMeals.has(meal.name)?' on':'');
+  dkb.textContent=keptMeals.has(meal.name)?'✓ Keeping':'○ Keep this';
+  document.getElementById('chat-messages').innerHTML=`<div class="chat-bubble ai">Ask me anything about <strong>${meal.name}</strong> — swaps, tips, what to serve with it, how to make it healthier.</div>`;
+  document.getElementById('chat-input').value='';
+  document.getElementById('chat-suggs').style.display='flex';
+  goTo('screen-detail');
+}
+function rateDetail(stars){const score=stars*2;const name=currentMeal.name;const ex=pastMeals.findIndex(m=>m.name.toLowerCase()===name.toLowerCase());if(ex>=0)pastMeals[ex].score=score;else pastMeals.unshift({name,ings:[],score});document.querySelectorAll('#detail-stars .star').forEach((s,i)=>s.classList.toggle('lit',i<stars));document.getElementById('detail-rate-lbl').textContent='Saved!';}
+function toggleDetailKeep(){if(!currentMeal)return;const name=currentMeal.name;const btn=document.getElementById('detail-keep-btn');if(keptMeals.has(name)){keptMeals.delete(name);keptMealData=keptMealData.filter(m=>m.name!==name);btn.className='keep-btn';btn.textContent='○ Keep this';}else{keptMeals.add(name);keptMealData.push(currentMeal);btn.className='keep-btn on';btn.textContent='✓ Keeping';}}
+function rateCard(idx,name,score){const ex=pastMeals.findIndex(m=>m.name.toLowerCase()===name.toLowerCase());if(ex>=0)pastMeals[ex].score=score;else pastMeals.unshift({name,ings:[],score});const sc=Math.round(score/2);document.getElementById('stars'+idx)?.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('lit',i<sc));const l=document.getElementById('starlbl'+idx);if(l)l.textContent='Saved!';}
+function toggleKeep(idx,name,e){e.stopPropagation();const btn=document.getElementById('kbtn'+idx);const card=document.getElementById('mc'+idx);if(keptMeals.has(name)){keptMeals.delete(name);keptMealData=keptMealData.filter(m=>m.name!==name);btn.classList.remove('on');btn.textContent='○ Keep';card.classList.remove('kept');}else{keptMeals.add(name);const m=allMeals[idx];if(m)keptMealData.push(m);btn.classList.add('on');btn.textContent='✓ Keeping';card.classList.add('kept');}}
+
+function sendSugg(btn){document.getElementById('chat-input').value=btn.textContent;document.getElementById('chat-suggs').style.display='none';sendChat();}
+async function sendChat(){
+  if(chatLoading)return;
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim();if(!msg)return;
+  inp.value='';
+  document.getElementById('chat-suggs').style.display='none';
+  const msgs=document.getElementById('chat-messages');
+  msgs.innerHTML+=`<div class="chat-bubble user">${msg}</div><div class="chat-bubble thinking" id="chat-thinking">Thinking…</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  chatLoading=true;document.getElementById('chat-send-btn').disabled=true;
+  chatHistory.push({role:'user',content:msg});
+  const system=`You are a helpful cooking assistant in the Teatime app. The user is asking about "${currentMeal.name}".\nIngredients: ${[...(currentMeal.haveIngs||[]),...(currentMeal.needIngs||[])].join(', ')}\nSteps: ${(currentMeal.steps||[]).join(' | ')}\nAnswer conversationally, 2-4 sentences, practical and friendly.`;
+  try{
+    const reply=await callAI(chatHistory,system);
+    chatHistory.push({role:'assistant',content:reply});
+    document.getElementById('chat-thinking')?.remove();
+    msgs.innerHTML+=`<div class="chat-bubble ai">${reply}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  }catch(e){const t=document.getElementById('chat-thinking');if(t)t.textContent='Couldn\'t get a response — please try again.';}
+  chatLoading=false;document.getElementById('chat-send-btn').disabled=false;
+}
+
+function openPastForm(type){const fc=document.getElementById('past-form');fc.classList.add('open');const isCustom=type==='custom';document.getElementById('past-form-inner').innerHTML=`<div class="form-title">${isCustom?'Add your own recipe':'Add a meal you\'ve had'}</div><div class="form-sub">${isCustom?'Give it a name and your ingredients.':'We\'ll suggest the usual ingredients to customise.'}</div><div class="iw"><input type="text" id="pf-name" placeholder="${isCustom?'e.g. Chicken Rice Cheese Bowl':'e.g. Spaghetti Bolognese'}" ${isCustom?'':'oninput="suggestPfIngs(this.value)"'}/></div><div id="pf-sugg"></div><div style="font-size:12px;color:var(--text3);margin:8px 0 5px">Ingredients (optional):</div><div class="iw"><input type="text" id="pf-ing" placeholder="Add ingredient"/><button class="add-btn" onclick="addPfIng()">Add</button></div><div class="tags" id="pf-ing-tags"></div><div style="font-size:12px;color:var(--text3);margin:10px 0 8px">Rate it out of 10:</div><div class="score-row" id="pf-score-row">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="score-btn" onclick="pickPfScore(${n})">${n}</button>`).join('')}</div><button class="btn-ghost" style="margin-top:12px" onclick="closePastForm()">Cancel</button>`;pendingPast={name:'',ings:[],score:0,custom:isCustom};document.getElementById('pf-ing').addEventListener('keydown',e=>{if(e.key==='Enter')addPfIng();});}
+function closePastForm(){document.getElementById('past-form').classList.remove('open');}
+const PF_SUGG={spaghetti:["beef mince","spaghetti","tinned tomatoes","onion","garlic","olive oil","herbs","parmesan"],bolognese:["beef mince","spaghetti","tinned tomatoes","onion","garlic","olive oil"],tikka:["chicken","tinned tomatoes","cream","onion","garlic","ginger","tikka paste","rice"],chicken:["chicken breast","garlic","olive oil","lemon"],salmon:["salmon fillets","lemon","butter","garlic"],chilli:["beef mince","kidney beans","tinned tomatoes","onion","garlic","chilli powder"],pasta:["pasta","garlic","olive oil","parmesan","lemon"]};
+function suggestPfIngs(name){const n=name.toLowerCase();let found=[];Object.keys(PF_SUGG).forEach(k=>{if(n.includes(k)||k.includes(n.split(' ')[0]))found=[...PF_SUGG[k]];});if(found.length){document.getElementById('pf-sugg').innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">Suggested:</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${found.map(i=>`<button class="sugg-chip" style="font-size:11px" onclick="addPfIngVal('${i}')">${i}</button>`).join('')}</div>`;if(!pendingPast.ings.length){pendingPast.ings=[...found];renderPfTags();}}else document.getElementById('pf-sugg').innerHTML='';}
+function addPfIngVal(v){if(!pendingPast.ings.includes(v)){pendingPast.ings.push(v);renderPfTags();}}
+function addPfIng(){const inp=document.getElementById('pf-ing');const v=inp.value.trim().toLowerCase();if(!v)return;if(!pendingPast.ings.includes(v))pendingPast.ings.push(v);inp.value='';renderPfTags();}
+function removePfIng(v){pendingPast.ings=pendingPast.ings.filter(x=>x!==v);renderPfTags();}
+function renderPfTags(){const el=document.getElementById('pf-ing-tags');if(!el)return;el.innerHTML=pendingPast.ings.map(i=>`<div class="tag tnew">${i}<button class="tag-remove" onclick="removePfIng('${i.replace(/'/g,"\\'")}')">×</button></div>`).join('');}
+function pickPfScore(n){document.querySelectorAll('#pf-score-row .score-btn').forEach((b,i)=>b.classList.toggle('on',i+1===n));pendingPast.score=n;const nameEl=document.getElementById('pf-name');pendingPast.name=(nameEl&&nameEl.value.trim())||'Unnamed meal';pastMeals.unshift({name:pendingPast.name,ings:[...pendingPast.ings],score:n,custom:pendingPast.custom});setTimeout(()=>{closePastForm();renderPastMeals();},300);}
+function removePastMeal(i){pastMeals.splice(i,1);renderPastMeals();}
+function renderPastMeals(){const el=document.getElementById('past-meals-list');if(!el)return;if(!pastMeals.length){el.innerHTML='<div style="font-size:13px;color:var(--text3);font-style:italic">No meals added yet.</div>';return;}el.innerHTML=pastMeals.map((m,i)=>{const c=m.score>=7?'rated-hi':m.score>=5?'rated-mi':'rated-lo';return`<div class="past-list-item"><div style="flex:1"><div class="past-item-name">${m.custom?'★ ':''}${m.name}</div>${m.ings.length?`<div class="past-item-ings">${m.ings.slice(0,4).join(', ')}${m.ings.length>4?' +more':''}</div>`:''}</div><span class="score-badge mpill ${c}">${m.score}/10</span><button class="past-remove" onclick="removePastMeal(${i})">×</button></div>`;}).join('');}
+
+function buildInspCards(){if(!wantIngs.length){inspCards=[...INSP_CARDS];return;}inspCards=INSP_CARDS.map(c=>{const matched=wantIngs.filter(w=>c.rel.some(r=>r.includes(w)||w.includes(r)));return{...c,matchedIngs:matched,score:matched.length*3};}).sort((a,b)=>b.score-a.score);}
+function startInspiration(){inspIdx=0;inspScores={};buildInspCards();const sub=document.getElementById('insp-sub');const pers=document.getElementById('insp-pers');if(wantIngs.length&&sub){sub.textContent='Tailored to your picks. Rate each 1–10.';if(pers)pers.innerHTML=`<div class="insp-pers">Personalised based on: ${wantIngs.slice(0,5).join(', ')}${wantIngs.length>5?' and more':''}.</div>`;}else{if(sub)sub.textContent='Rate each dish 1–10. We\'ll figure out what you\'re in the mood for.';if(pers)pers.innerHTML='';}buildInspProg();showInspCard(0);goTo('screen-insp');}
+function buildInspProg(){document.getElementById('insp-progress').innerHTML=inspCards.map((_,i)=>`<div class="insp-dot" id="idot${i}"></div>`).join('');}
+function showInspCard(i){const c=inspCards[i];for(let j=0;j<i;j++){const d=document.getElementById('idot'+j);if(d)d.classList.add('done');}const matchNote=c.matchedIngs&&c.matchedIngs.length?`<div class="match-note">Matches: ${c.matchedIngs.join(', ')}</div>`:'';document.getElementById('insp-card-wrap').innerHTML=`<div class="insp-card">${matchNote}<div class="insp-emoji">${c.emoji}</div><div class="insp-meal-name">${c.name}</div><div class="insp-meal-desc">${c.desc}</div><div class="insp-vibes">${c.tags.map(t=>`<span class="insp-vibe">${t}</span>`).join('')}</div><div class="score-question">How much does this appeal right now?</div><div class="score-row" id="isn-row">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="score-btn" onclick="pickInspScore(${n})">${n}</button>`).join('')}</div></div>`;}
+function pickInspScore(n){document.querySelectorAll('#isn-row .score-btn').forEach((b,i)=>b.classList.toggle('on',i+1===n));inspScores[inspIdx]=n;setTimeout(()=>skipInsp(),350);}
+function skipInsp(){inspIdx++;if(inspIdx>=inspCards.length)finishInsp();else showInspCard(inspIdx);}
+function finishInsp(){const top=inspCards.filter((_,i)=>(inspScores[i]||0)>=7);inspMoods=[...new Set(top.flatMap(c=>c.moods))];inspWantIngs=[...new Set(top.flatMap(c=>c.wantIngs))];const tags=top.length?[...new Set([...inspMoods,...inspWantIngs.slice(0,4)])]:["something new"];document.getElementById('insp-result-chips').innerHTML=tags.map(t=>`<span class="result-chip">${t}</span>`).join('');goTo('screen-insp-done');}
+function applyInspiration(){inspMoods.forEach(m=>{if(!selMoods.includes(m)){selMoods.push(m);document.querySelectorAll('.mood-chip').forEach(b=>{if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes(`'${m}'`))b.classList.add('on');});}});inspWantIngs.forEach(i=>{if(!wantIngs.includes(i))wantIngs.push(i);});renderTags('want');generate(false);}
+</script>
+</body>
+</html>
